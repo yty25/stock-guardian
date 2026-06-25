@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockGuardian · Dashboard v3</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --bg-deep:    #020617;
+    --bg-base:    #0A0F1D;
+    --bg-card:    #111827;
+    --bg-hover:   #1A2236;
+    --border:     #1E293B;
+    --border-glow:rgba(59,130,246,0.15);
+    --text:       #F1F5F9;
+    --text-dim:   #94A3B8;
+    --text-muted: #64748B;
+    --gain:       #22C55E;
+    --loss:       #EF4444;
+    --accent:     #3B82F6;
+    --accent-dim: #1D4ED8;
+    --amber:      #F59E0B;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    background: var(--bg-deep);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== TOP NAV ===== */
+  .topnav {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    padding: 0 24px;
+    background: rgba(2,6,23,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    gap: 24px;
+  }
+  .topnav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.3px;
+  }
+  .tn-dot {
+    width: 24px; height: 24px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, var(--accent), #6366F1);
+    box-shadow: 0 0 16px rgba(59,130,246,0.4);
+  }
+  .topnav-links {
+    display: flex;
+    gap: 2px;
+    margin-left: 32px;
+  }
+  .tn-link {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all .2s;
+    text-decoration: none;
+    position: relative;
+  }
+  .tn-link:hover { color: var(--text); background: var(--bg-hover); }
+  .tn-link.active {
+    color: white;
+    background: rgba(59,130,246,0.12);
+  }
+  .tn-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgba(59,130,246,0.5);
+  }
+  .tn-badge {
+    margin-left: 6px;
+    background: var(--loss);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 8px;
+  }
+  .topnav-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .market-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: rgba(34,197,94,0.08);
+    border: 1px solid rgba(34,197,94,0.2);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gain);
+  }
+  .market-pill .mp-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--gain);
+    box-shadow: 0 0 6px rgba(34,197,94,0.6);
+    animation: mp-pulse 2s ease-in-out infinite;
+  }
+  @keyframes mp-pulse {
+    0%,100% { opacity:1; }
+    50% { opacity:.5; }
+  }
+
+  /* ===== MAIN LAYOUT ===== */
+  .main {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 28px 32px 48px;
+  }
+
+  /* Welcome Row */
+  .welcome-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .welcome h1 { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+  .welcome p  { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+  .timing-badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: rgba(245,158,11,0.1);
+    color: var(--amber);
+    font-weight: 500;
+    margin-left: 10px;
+  }
+
+  /* ===== HERO STATS ROW ===== */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .hero-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all .3s;
+    cursor: pointer;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(59,130,246,0.3), transparent);
+    opacity: 0;
+    transition: opacity .3s;
+  }
+  .hero-card:hover::before { opacity: 1; }
+  .hero-card:hover {
+    border-color: var(--border-glow);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  }
+  .hc-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .hc-value {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .hc-sub {
+    font-size: 13px;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+  .gain-text { color: var(--gain); }
+  .loss-text { color: var(--loss); }
+  .dim-text  { color: var(--text-dim); }
+
+  /* ===== STOCK CARDS ROW (21st.dev card style) ===== */
+  .stock-cards-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .stock-card {
+    background: linear-gradient(145deg, var(--bg-card) 0%, rgba(17,24,39,0.6) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    cursor: pointer;
+    transition: all .3s cubic-bezier(.4,0,.2,1);
+    position: relative;
+    overflow: hidden;
+  }
+  .stock-card:hover {
+    border-color: rgba(255,255,255,.1);
+    box-shadow: 0 0 0 1px rgba(59,130,246,0.06), 0 12px 40px rgba(0,0,0,.5);
+    transform: translateY(-4px);
+  }
+  .sc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .sc-symbol {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.3px;
+  }
+  .sc-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: .3px;
+  }
+  .tag-blue   { background: rgba(59,130,246,.1); color: #60A5FA; }
+  .tag-amber  { background: rgba(245,158,11,.1); color: #FBBF24; }
+  .tag-purple { background: rgba(139,92,246,.1); color: #A78BFA; }
+
+  /* Sparkline mini chart */
+  .sc-sparkline {
+    height: 48px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    margin-bottom: 16px;
+    opacity: .7;
+  }
+  .sc-sparkline .bar {
+    flex: 1;
+    border-radius: 1px;
+    min-height: 2px;
+    transition: opacity .2s;
+  }
+  .stock-card:hover .sc-sparkline { opacity: 1; }
+  .bar-up   { background: var(--gain); }
+  .bar-down { background: var(--loss); }
+
+  .sc-price-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .sc-price {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sc-change {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== TWO COLUMN: CHART + NEWS ===== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .panel-title { font-size: 14px; font-weight: 600; }
+
+  /* Chart */
+  .chart-container {
+    height: 250px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .candle-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .candle-wick {
+    width: 1.5px;
+    background: rgba(148,163,184,.4);
+    flex: 1;
+  }
+  .candle-body {
+    width: 65%;
+    border-radius: 2px;
+    min-height: 3px;
+  }
+  .cb-green { background: var(--gain); }
+  .cb-red   { background: var(--loss); }
+
+  /* Time filter */
+  .time-pills { display: flex; gap: 2px; }
+  .time-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text-muted);
+    border: 1px solid transparent;
+    background: none;
+    font-family: inherit;
+    transition: all .15s;
+  }
+  .time-pill:hover { color: var(--text-dim); background: var(--bg-hover); }
+  .time-pill.active {
+    background: rgba(59,130,246,.1);
+    color: var(--accent);
+    border-color: rgba(59,130,246,.2);
+  }
+
+  /* News */
+  .news-list { display: flex; flex-direction: column; gap: 12px; }
+  .news-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .news-item:hover { background: var(--bg-hover); }
+  .nl-bar {
+    width: 3px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .nl-bar.positive { background: var(--gain); box-shadow: 0 0 8px rgba(34,197,94,.4); }
+  .nl-bar.negative { background: var(--loss); box-shadow: 0 0 8px rgba(239,68,68,.4); }
+  .nl-bar.neutral  { background: var(--text-muted); }
+  .nl-content { flex: 1; min-width: 0; }
+  .nl-title {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+  .nl-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .sent-dot {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 8px;
+  }
+  .sent-dot.positive { background: rgba(34,197,94,.12); color: var(--gain); }
+  .sent-dot.negative { background: rgba(239,68,68,.12); color: var(--loss); }
+
+  /* ===== AI PANEL ===== */
+  .ai-panel {
+    background: linear-gradient(135deg, rgba(59,130,246,.04) 0%, rgba(99,102,241,.03) 50%, rgba(34,197,94,.02) 100%);
+    border: 1px solid rgba(59,130,246,.12);
+    border-radius: 16px;
+    padding: 20px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .ai-panel::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(59,130,246,.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .ai-panel > * { position: relative; z-index: 1; }
+  .ai-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ai-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), #6366F1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 0 12px rgba(59,130,246,.3);
+  }
+  .ai-title { font-size: 14px; font-weight: 600; }
+  .ai-badge {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ai-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px rgba(59,130,246,.5);
+  }
+  .ai-text {
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--text-dim);
+  }
+
+  /* ===== BOTTOM GRID: ALLOCATION + ALERTS ===== */
+  .bottom-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .alloc-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+  }
+  .alloc-bar-bg {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .alloc-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width .6s ease;
+  }
+
+  /* Alert items */
+  .alert-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    transition: background .2s;
+    cursor: pointer;
+  }
+  .alert-item:hover { background: var(--bg-hover); }
+  .alert-icon {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .alert-icon.price { background: rgba(59,130,246,.1); color: var(--accent); }
+  .alert-icon.news  { background: rgba(245,158,11,.1); color: var(--amber); }
+  .alert-content { flex:1; min-width: 0; }
+  .alert-title { font-size: 13px; font-weight: 600; }
+  .alert-sub   { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .alert-status {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 8px;
+  }
+  .status-active { background: rgba(34,197,94,.1); color: var(--gain); }
+  .status-idle   { background: rgba(100,116,139,.1); color: var(--text-muted); }
+
+  /* ===== GLOW DECORATION ===== */
+  .glow-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: -1;
+    opacity: .15;
+  }
+  .glow-orb.blue {
+    width: 500px; height: 500px;
+    background: var(--accent);
+    top: -200px;
+    right: -150px;
+  }
+  .glow-orb.green {
+    width: 400px; height: 400px;
+    background: var(--gain);
+    bottom: -100px;
+    left: -100px;
+    opacity: .08;
+  }
+
+  @media (max-width: 1024px) {
+    .hero-stats, .stock-cards-row { grid-template-columns: 1fr 1fr; }
+    .two-col, .bottom-row { grid-template-columns: 1fr; }
+    .topnav-links { display: none; }
+    .main { padding: 16px; }
+  }
+  @media (max-width: 640px) {
+    .hero-stats, .stock-cards-row { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient Glow -->
+<div class="glow-orb blue"></div>
+<div class="glow-orb green"></div>
+
+<!-- TOP NAVIGATION -->
+<nav class="topnav">
+  <div class="topnav-brand">
+    <div class="tn-dot"></div>
+    StockGuardian
+  </div>
+  <div class="topnav-links">
+    <a class="tn-link active">总览</a>
+    <a class="tn-link">持仓</a>
+    <a class="tn-link">情报</a>
+    <a class="tn-link">告警 <span class="tn-badge">2</span></a>
+    <a class="tn-link">报告</a>
+  </div>
+  <div class="topnav-right">
+    <div class="market-pill">
+      <span class="mp-dot"></span>
+      美股交易中
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- Welcome -->
+  <div class="welcome-row">
+    <div class="welcome">
+      <h1>投资仪表盘</h1>
+      <p>最后更新 21:35 CST <span class="timing-badge">15min 延迟</span></p>
+    </div>
+  </div>
+
+  <!-- HERO STATS -->
+  <div class="hero-stats">
+    <div class="hero-card">
+      <div class="hc-label">总市值</div>
+      <div class="hc-value">$12,847<span style="font-size:18px;color:var(--text-muted)">.50</span></div>
+      <div class="hc-sub dim-text">7 股 · 3 只标的</div>
+    </div>
+    <div class="hero-card">
+      <div class="hc-label">今日盈亏</div>
+      <div class="hc-value gain-text">+$342<span style="font-size:18px;color:var(--gain);opacity:.7">.80</span></div>
+      <div class="hc-sub gain-text">▲ +2.74%</div>
+    </div>
+    <div class="hero-card">
+      <div class="hc-label">持仓总盈亏</div>
+      <div class="hc-value gain-text">+$1,847<span style="font-size:18px;color:var(--gain);opacity:.7">.50</span></div>
+      <div class="hc-sub gain-text">▲ +16.8%</div>
+    </div>
+  </div>
+
+  <!-- STOCK CARDS (21st.dev inspired) -->
+  <div class="stock-cards-row">
+    <!-- NVDA -->
+    <div class="stock-card">
+      <div class="sc-header">
+        <div>
+          <div class="sc-symbol">NVDA</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">NVIDIA Corp</div>
+        </div>
+        <span class="sc-tag tag-blue">AI 芯片</span>
+      </div>
+      <div class="sc-sparkline">
+        <div class="bar bar-up" style="height:60%"></div><div class="bar bar-up" style="height:45%"></div><div class="bar bar-down" style="height:55%"></div>
+        <div class="bar bar-up" style="height:65%"></div><div class="bar bar-up" style="height:50%"></div><div class="bar bar-down" style="height:58%"></div>
+        <div class="bar bar-up" style="height:70%"></div><div class="bar bar-up" style="height:55%"></div><div class="bar bar-up" style="height:75%"></div>
+        <div class="bar bar-down" style="height:62%"></div><div class="bar bar-up" style="height:80%"></div><div class="bar bar-up" style="height:68%"></div>
+        <div class="bar bar-up" style="height:85%"></div><div class="bar bar-up" style="height:72%"></div><div class="bar bar-up" style="height:90%"></div>
+        <div class="bar bar-down" style="height:78%"></div><div class="bar bar-up" style="height:95%"></div><div class="bar bar-up" style="height:82%"></div>
+        <div class="bar bar-up" style="height:88%"></div><div class="bar bar-up" style="height:100%"></div>
+      </div>
+      <div class="sc-price-row">
+        <span class="sc-price">$142.38</span>
+        <span class="sc-change gain-text">▲ +2.33%</span>
+      </div>
+    </div>
+
+    <!-- SPCX -->
+    <div class="stock-card">
+      <div class="sc-header">
+        <div>
+          <div class="sc-symbol">SPCX</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">空间经济 ETF</div>
+        </div>
+        <span class="sc-tag tag-amber">航天</span>
+      </div>
+      <div class="sc-sparkline">
+        <div class="bar bar-up" style="height:70%"></div><div class="bar bar-down" style="height:65%"></div><div class="bar bar-up" style="height:75%"></div>
+        <div class="bar bar-up" style="height:60%"></div><div class="bar bar-down" style="height:55%"></div><div class="bar bar-up" style="height:68%"></div>
+        <div class="bar bar-up" style="height:72%"></div><div class="bar bar-down" style="height:50%"></div><div class="bar bar-up" style="height:65%"></div>
+        <div class="bar bar-up" style="height:78%"></div><div class="bar bar-down" style="height:60%"></div><div class="bar bar-up" style="height:82%"></div>
+        <div class="bar bar-up" style="height:70%"></div><div class="bar bar-up" style="height:85%"></div><div class="bar bar-down" style="height:72%"></div>
+        <div class="bar bar-up" style="height:90%"></div><div class="bar bar-down" style="height:80%"></div><div class="bar bar-up" style="height:95%"></div>
+        <div class="bar bar-up" style="height:88%"></div><div class="bar bar-up" style="height:100%"></div>
+      </div>
+      <div class="sc-price-row">
+        <span class="sc-price">$28.95</span>
+        <span class="sc-change gain-text">▲ +1.47%</span>
+      </div>
+    </div>
+
+    <!-- MU -->
+    <div class="stock-card">
+      <div class="sc-header">
+        <div>
+          <div class="sc-symbol">MU</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px">Micron Tech</div>
+        </div>
+        <span class="sc-tag tag-purple">存储</span>
+      </div>
+      <div class="sc-sparkline">
+        <div class="bar bar-down" style="height:80%"></div><div class="bar bar-up" style="height:75%"></div><div class="bar bar-down" style="height:85%"></div>
+        <div class="bar bar-down" style="height:70%"></div><div class="bar bar-up" style="height:65%"></div><div class="bar bar-down" style="height:78%"></div>
+        <div class="bar bar-down" style="height:60%"></div><div class="bar bar-up" style="height:55%"></div><div class="bar bar-down" style="height:68%"></div>
+        <div class="bar bar-up" style="height:62%"></div><div class="bar bar-down" style="height:72%"></div><div class="bar bar-down" style="height:55%"></div>
+        <div class="bar bar-up" style="height:50%"></div><div class="bar bar-down" style="height:58%"></div><div class="bar bar-up" style="height:65%"></div>
+        <div class="bar bar-down" style="height:70%"></div><div class="bar bar-up" style="height:60%"></div><div class="bar bar-down" style="height:78%"></div>
+        <div class="bar bar-down" style="height:85%"></div><div class="bar bar-down" style="height:100%"></div>
+      </div>
+      <div class="sc-price-row">
+        <span class="sc-price">$95.20</span>
+        <span class="sc-change loss-text">▼ -1.19%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TWO COLUMN: CHART + NEWS -->
+  <div class="two-col">
+    <!-- Chart -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">NVDA · 日内走势</span>
+        <div class="time-pills">
+          <button class="time-pill active">1日</button>
+          <button class="time-pill">1周</button>
+          <button class="time-pill">1月</button>
+          <button class="time-pill">3月</button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <div class="candle-wrap"><div class="candle-wick" style="height:12%"></div><div class="candle-body cb-green" style="height:22%"></div><div class="candle-wick" style="height:8%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:6%"></div><div class="candle-body cb-green" style="height:30%"></div><div class="candle-wick" style="height:4%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:10%"></div><div class="candle-body cb-red" style="height:18%"></div><div class="candle-wick" style="height:15%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:5%"></div><div class="candle-body cb-green" style="height:14%"></div><div class="candle-wick" style="height:6%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:3%"></div><div class="candle-body cb-green" style="height:26%"></div><div class="candle-wick" style="height:2%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:4%"></div><div class="candle-body cb-green" style="height:34%"></div><div class="candle-wick" style="height:3%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:2%"></div><div class="candle-body cb-green" style="height:40%"></div><div class="candle-wick" style="height:2%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:6%"></div><div class="candle-body cb-red" style="height:20%"></div><div class="candle-wick" style="height:10%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:4%"></div><div class="candle-body cb-green" style="height:28%"></div><div class="candle-wick" style="height:3%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:1%"></div><div class="candle-body cb-green" style="height:38%"></div><div class="candle-wick" style="height:2%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:2%"></div><div class="candle-body cb-green" style="height:44%"></div><div class="candle-wick" style="height:1%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:3%"></div><div class="candle-body cb-green" style="height:48%"></div><div class="candle-wick" style="height:2%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:4%"></div><div class="candle-body cb-red" style="height:18%"></div><div class="candle-wick" style="height:10%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:2%"></div><div class="candle-body cb-green" style="height:35%"></div><div class="candle-wick" style="height:3%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:1%"></div><div class="candle-body cb-green" style="height:42%"></div><div class="candle-wick" style="height:2%"></div></div>
+        <div class="candle-wrap"><div class="candle-wick" style="height:2%"></div><div class="candle-body cb-green" style="height:50%"></div><div class="candle-wick" style="height:1%"></div></div>
+      </div>
+    </div>
+
+    <!-- News -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">情报流</span>
+        <span style="font-size:12px;color:var(--accent);cursor:pointer;font-weight:500">全部 →</span>
+      </div>
+      <div class="news-list">
+        <div class="news-item">
+          <div class="nl-bar positive"></div>
+          <div class="nl-content">
+            <div class="nl-title">NVIDIA 发布新一代 Blackwell Ultra GPU 产品线</div>
+            <div class="nl-meta">
+              <span class="sent-dot positive">利好</span>
+              <span>22min</span>
+              <span>Finnhub</span>
+            </div>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="nl-bar positive"></div>
+          <div class="nl-content">
+            <div class="nl-title">美光预计 2026 下半年 DRAM 需求强劲复苏</div>
+            <div class="nl-meta">
+              <span class="sent-dot positive">利好</span>
+              <span>1h</span>
+              <span>Google News</span>
+            </div>
+          </div>
+        </div>
+        <div class="news-item">
+          <div class="nl-bar negative"></div>
+          <div class="nl-content">
+            <div class="nl-title">国防预算不确定下，空间经济 ETF 短期承压</div>
+            <div class="nl-meta">
+              <span class="sent-dot negative">利空</span>
+              <span>2h</span>
+              <span>Seeking Alpha</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI INSIGHT (21st.dev glow card style) -->
+  <div class="ai-panel">
+    <div class="ai-head">
+      <div class="ai-icon">✦</div>
+      <span class="ai-title">AI 投资洞察</span>
+      <span class="ai-badge"><span class="ai-dot"></span> DeepSeek</span>
+    </div>
+    <p class="ai-text">
+      NVDA 受 Blackwell 新品发布提振，短期看多但需关注 $145 阻力位；MU 存储周期回暖信号明显，可考虑逢低加仓；SPCX 受财政预算不确定性影响短期承压，建议观望等待政策面明朗。整体持仓半导体集中度偏高（78%），建议关注分散化机会。
+    </p>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="bottom-row" style="margin-top:20px">
+    <!-- Allocation -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">仓位分布</span>
+        <span style="font-size:12px;color:var(--amber);cursor:pointer;font-weight:500">集中度 ⚠ 78%</span>
+      </div>
+      <div class="alloc-item">
+        <span style="font-size:13px;font-weight:600;width:48px">NVDA</span>
+        <span style="font-size:13px;color:var(--text-dim);width:72px">$7,125</span>
+        <div class="alloc-bar-bg"><div class="alloc-bar-fill" style="width:55%;background:linear-gradient(90deg,var(--accent),#6366F1)"></div></div>
+        <span style="font-size:12px;color:var(--text-muted);width:42px;text-align:right">55%</span>
+      </div>
+      <div class="alloc-item">
+        <span style="font-size:13px;font-weight:600;width:48px">SPCX</span>
+        <span style="font-size:13px;color:var(--text-dim);width:72px">$2,895</span>
+        <div class="alloc-bar-bg"><div class="alloc-bar-fill" style="width:23%;background:linear-gradient(90deg,#F59E0B,#FBBF24)"></div></div>
+        <span style="font-size:12px;color:var(--text-muted);width:42px;text-align:right">23%</span>
+      </div>
+      <div class="alloc-item">
+        <span style="font-size:13px;font-weight:600;width:48px">MU</span>
+        <span style="font-size:13px;color:var(--text-dim);width:72px">$2,827</span>
+        <div class="alloc-bar-bg"><div class="alloc-bar-fill" style="width:22%;background:linear-gradient(90deg,#8B5CF6,#A78BFA)"></div></div>
+        <span style="font-size:12px;color:var(--text-muted);width:42px;text-align:right">22%</span>
+      </div>
+    </div>
+
+    <!-- Active Alerts -->
+    <div class="panel">
+      <div class="panel-head">
+        <span class="panel-title">活跃告警</span>
+        <span style="font-size:12px;color:var(--accent);cursor:pointer;font-weight:500">管理 →</span>
+      </div>
+      <div class="alert-item">
+        <div class="alert-icon price">$</div>
+        <div class="alert-content">
+          <div class="alert-title">NVDA 跌破 $135</div>
+          <div class="alert-sub">价格告警 · 当前 $142.38</div>
+        </div>
+        <span class="alert-status status-active">监控中</span>
+      </div>
+      <div class="alert-item">
+        <div class="alert-icon price">$</div>
+        <div class="alert-content">
+          <div class="alert-title">MU 单日涨超 5%</div>
+          <div class="alert-sub">波动告警 · 今日 -1.19%</div>
+        </div>
+        <span class="alert-status status-idle">待触发</span>
+      </div>
+      <div class="alert-item">
+        <div class="alert-icon news">📋</div>
+        <div class="alert-content">
+          <div class="alert-title">SPCX 突发新闻</div>
+          <div class="alert-sub">新闻告警 · 任何政策相关</div>
+        </div>
+        <span class="alert-status status-idle">待触发</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

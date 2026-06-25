@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockGuardian — Dashboard Prototype</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        navy: '#1B2A4A',
+        gain: '#00C853',
+        loss: '#FF1744',
+        card: '#1E293B',
+        bg: '#0F172A',
+        border: '#334155',
+      }
+    }
+  }
+}
+</script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  body { font-family: 'Inter', system-ui, sans-serif; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+  .skeleton { background: linear-gradient(90deg, #1E293B 25%, #334155 50%, #1E293B 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .pulse-dot { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+</style>
+</head>
+<body class="bg-bg text-gray-100 min-h-screen flex">
+  
+  <!-- Sidebar -->
+  <aside class="w-64 bg-card border-r border-border flex flex-col min-h-screen">
+    <div class="p-5 border-b border-border">
+      <h1 class="text-xl font-bold tracking-tight">
+        <span class="text-blue-400">Stock</span>Guardian
+      </h1>
+      <p class="text-xs text-gray-500 mt-1">股市守护者 v1.0</p>
+    </div>
+    
+    <!-- Market Status -->
+    <div class="px-5 py-3 border-b border-border">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-gain pulse-dot"></span>
+        <span class="text-sm text-gray-300">美股交易中</span>
+      </div>
+      <p class="text-xs text-gray-500 mt-0.5">NYSE · NASDAQ</p>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="flex-1 p-3 space-y-1">
+      <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-blue-500/10 text-blue-400 font-medium text-sm">
+        <span>📊</span> 总览
+      </a>
+      <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-white/5 hover:text-gray-200 text-sm transition-colors">
+        <span>💼</span> 持仓
+      </a>
+      <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-white/5 hover:text-gray-200 text-sm transition-colors">
+        <span>📰</span> 情报
+      </a>
+      <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-white/5 hover:text-gray-200 text-sm transition-colors relative">
+        <span>⚠️</span> 告警
+        <span class="ml-auto bg-loss text-white text-xs rounded-full px-1.5 py-0.5 min-w-[20px] text-center">2</span>
+      </a>
+      <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-gray-400 hover:bg-white/5 hover:text-gray-200 text-sm transition-colors">
+        <span>📋</span> 报告
+      </a>
+    </nav>
+    
+    <div class="p-3 border-t border-border">
+      <p class="text-xs text-gray-600 text-center">⚠️ 仅供学习研究，不构成投资建议</p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 overflow-auto">
+    <div class="p-6 max-w-7xl">
+      
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-bold">📊 投资总览</h2>
+          <p class="text-sm text-gray-500 mt-1">最后更新：21:35:42 CST · 15分钟延迟</p>
+        </div>
+        <button class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium transition-colors">
+          🔄 刷新数据
+        </button>
+      </div>
+
+      <!-- Portfolio Summary Cards -->
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <div class="bg-card border border-border rounded-xl p-5">
+          <p class="text-sm text-gray-400 mb-1">总市值</p>
+          <p class="text-2xl font-bold tabular-nums">$12,847.50</p>
+          <p class="text-xs text-gray-500 mt-1">7 股 · 3 只股票</p>
+        </div>
+        <div class="bg-card border border-border rounded-xl p-5">
+          <p class="text-sm text-gray-400 mb-1">今日盈亏</p>
+          <p class="text-2xl font-bold tabular-nums text-gain">+$342.80</p>
+          <p class="text-sm text-gain mt-1">+2.74%</p>
+        </div>
+        <div class="bg-card border border-border rounded-xl p-5">
+          <p class="text-sm text-gray-400 mb-1">持仓总盈亏</p>
+          <p class="text-2xl font-bold tabular-nums text-gain">+$1,847.50</p>
+          <p class="text-sm text-gain mt-1">+16.8%</p>
+        </div>
+      </div>
+
+      <!-- Price Cards -->
+      <div class="grid grid-cols-3 gap-4 mb-6">
+        <!-- NVDA -->
+        <div class="bg-card border border-border rounded-xl p-5 hover:border-blue-500/30 transition-colors cursor-pointer">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="font-bold text-lg">NVDA</p>
+              <p class="text-xs text-gray-500">NVIDIA Corp</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-gain/10 text-gain border border-gain/20">AI芯片</span>
+          </div>
+          <p class="text-2xl font-bold tabular-nums">$142.38</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-gain font-medium tabular-nums">+$3.24</span>
+            <span class="text-gain text-sm tabular-nums">(+2.33%)</span>
+          </div>
+          <div class="mt-3 pt-3 border-t border-border flex justify-between text-xs text-gray-500">
+            <span>高 $143.50</span>
+            <span>低 $139.20</span>
+            <span>量 42.3M</span>
+          </div>
+        </div>
+        
+        <!-- SPCX -->
+        <div class="bg-card border border-border rounded-xl p-5 hover:border-blue-500/30 transition-colors cursor-pointer">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="font-bold text-lg">SPCX</p>
+              <p class="text-xs text-gray-500">空间经济ETF</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">航天</span>
+          </div>
+          <p class="text-2xl font-bold tabular-nums">$28.95</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-gain font-medium tabular-nums">+$0.42</span>
+            <span class="text-gain text-sm tabular-nums">(+1.47%)</span>
+          </div>
+          <div class="mt-3 pt-3 border-t border-border flex justify-between text-xs text-gray-500">
+            <span>高 $29.10</span>
+            <span>低 $28.50</span>
+            <span>量 1.2M</span>
+          </div>
+        </div>
+
+        <!-- MU -->
+        <div class="bg-card border border-border rounded-xl p-5 hover:border-blue-500/30 transition-colors cursor-pointer">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="font-bold text-lg">MU</p>
+              <p class="text-xs text-gray-500">Micron Tech</p>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20">存储</span>
+          </div>
+          <p class="text-2xl font-bold tabular-nums">$95.20</p>
+          <div class="flex items-center gap-2 mt-1">
+            <span class="text-loss font-medium tabular-nums">-$1.15</span>
+            <span class="text-loss text-sm tabular-nums">(-1.19%)</span>
+          </div>
+          <div class="mt-3 pt-3 border-t border-border flex justify-between text-xs text-gray-500">
+            <span>高 $96.80</span>
+            <span>低 $94.90</span>
+            <span>量 8.7M</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Column: Chart + News -->
+      <div class="grid grid-cols-5 gap-4">
+        <!-- Quick Chart -->
+        <div class="col-span-3 bg-card border border-border rounded-xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-semibold">持仓走势</h3>
+            <div class="flex gap-1 text-xs">
+              <button class="px-2 py-1 rounded bg-blue-500/20 text-blue-400">1日</button>
+              <button class="px-2 py-1 rounded text-gray-500 hover:bg-white/5">1周</button>
+              <button class="px-2 py-1 rounded text-gray-500 hover:bg-white/5">1月</button>
+            </div>
+          </div>
+          <!-- Simulated mini chart with CSS -->
+          <div class="h-48 flex items-end gap-1">
+            <div class="flex-1 h-[35%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[40%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[55%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[50%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[65%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[60%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[70%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[75%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[80%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[72%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[85%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[90%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[82%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[95%] bg-gradient-to-t from-gain/20 to-gain/30 rounded-sm"></div>
+            <div class="flex-1 h-[88%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+            <div class="flex-1 h-[92%] bg-gradient-to-t from-gain/10 to-gain/20 rounded-sm"></div>
+          </div>
+          <p class="text-xs text-gray-600 text-center mt-2">上线后将渲染真实K线图 (Recharts)</p>
+        </div>
+
+        <!-- Recent News -->
+        <div class="col-span-2 bg-card border border-border rounded-xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-semibold">最新情报</h3>
+            <a href="#" class="text-xs text-blue-400 hover:underline">全部 →</a>
+          </div>
+          <div class="space-y-3">
+            <div class="border-l-2 border-gain pl-3">
+              <p class="text-sm font-medium leading-snug">NVIDIA announces new Blackwell Ultra GPU lineup</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs px-1.5 py-0.5 rounded bg-gain/10 text-gain">利好</span>
+                <span class="text-xs text-gray-500">22分钟前 · Finnhub</span>
+              </div>
+            </div>
+            <div class="border-l-2 border-gray-600 pl-3">
+              <p class="text-sm font-medium leading-snug">Micron sees DRAM demand recovery in H2 2026</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs px-1.5 py-0.5 rounded bg-gain/10 text-gain">利好</span>
+                <span class="text-xs text-gray-500">1小时前 · Google News</span>
+              </div>
+            </div>
+            <div class="border-l-2 border-loss pl-3">
+              <p class="text-sm font-medium leading-snug">Space economy ETF under pressure amid budget concerns</p>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs px-1.5 py-0.5 rounded bg-loss/10 text-loss">利空</span>
+                <span class="text-xs text-gray-500">2小时前 · Seeking Alpha</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Daily Report Preview -->
+      <div class="mt-6 bg-gradient-to-r from-blue-500/5 to-navy/30 border border-blue-500/20 rounded-xl p-5">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-lg">🤖</span>
+          <h3 class="font-semibold">AI 今日一句话</h3>
+          <span class="text-xs text-gray-500 ml-auto">由 DeepSeek 生成</span>
+        </div>
+        <p class="text-sm text-gray-300 leading-relaxed">
+          NVDA受Blackwell新品发布提振，短期看多但需关注145阻力位；MU存储周期回暖信号明显，可考虑逢低加仓；SPCX受财政预算不确定性影响短期承压，建议观望等待政策面明朗。整体持仓半导体集中度偏高（78%），建议关注分散化机会。
+        </p>
+      </div>
+
+    </div>
+  </main>
+</body>
+</html>

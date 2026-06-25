@@ -1,0 +1,248 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    background: #020617;
+    color: #F1F5F9;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1E293B;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+  }
+}
+
+@layer components {
+  /* ===== Glow Orbs ===== */
+  .glow-orb {
+    @apply fixed rounded-full pointer-events-none -z-10;
+    filter: blur(120px);
+    opacity: 0.15;
+  }
+  .glow-orb.blue {
+    width: 500px;
+    height: 500px;
+    background: #3B82F6;
+    top: -200px;
+    right: -150px;
+  }
+  .glow-orb.green {
+    width: 400px;
+    height: 400px;
+    background: #22C55E;
+    bottom: -100px;
+    left: -100px;
+    opacity: 0.08;
+  }
+
+  /* ===== TopNav Link ===== */
+  .tn-link {
+    @apply px-4 py-2 rounded-lg text-[13px] font-medium text-text-dim cursor-pointer
+           transition-all duration-200 no-underline relative;
+  }
+  .tn-link:hover {
+    @apply text-text bg-card-hover;
+  }
+  .tn-link.active {
+    @apply text-white;
+    background: rgba(59, 130, 246, 0.12);
+  }
+  .tn-link.active::after {
+    content: '';
+    @apply absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-sm;
+    background: #3B82F6;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.5);
+  }
+
+  /* ===== Market Pill ===== */
+  .market-pill {
+    @apply flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-semibold;
+    background: rgba(34, 197, 94, 0.08);
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    color: #22C55E;
+  }
+  .market-pill.closed {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.2);
+    color: #EF4444;
+  }
+  .market-pill.pre {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.2);
+    color: #F59E0B;
+  }
+  .mp-dot {
+    @apply w-1.5 h-1.5 rounded-full;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
+    animation: mp-pulse 2s ease-in-out infinite;
+  }
+
+  /* ===== Card Hover ===== */
+  .card-hover {
+    @apply transition-all duration-300 cursor-pointer;
+  }
+  .card-hover:hover {
+    @apply border-border-glow -translate-y-1;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+
+  /* ===== Stock Card Hover ===== */
+  .stock-card {
+    @apply transition-all duration-300 ease-[cubic-bezier(.4,0,.2,1)] cursor-pointer
+           relative overflow-hidden;
+    background: linear-gradient(145deg, #111827 0%, rgba(17, 24, 39, 0.6) 100%);
+  }
+  .stock-card:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.06), 0 12px 40px rgba(0, 0, 0, 0.5);
+    transform: translateY(-4px);
+  }
+
+  /* ===== Time Pills ===== */
+  .time-pill {
+    @apply text-[11px] font-medium px-3 py-1.5 rounded-md cursor-pointer
+           text-text-muted bg-transparent border border-transparent
+           transition-all duration-150 font-sans;
+  }
+  .time-pill:hover {
+    @apply text-text-dim bg-card-hover;
+  }
+  .time-pill.active {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3B82F6;
+    border-color: rgba(59, 130, 246, 0.2);
+  }
+
+  /* ===== AI Panel Glow ===== */
+  .ai-panel-glow {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.04) 0%, rgba(99, 102, 241, 0.03) 50%, rgba(34, 197, 94, 0.02) 100%);
+    border: 1px solid rgba(59, 130, 246, 0.12);
+  }
+  .ai-panel-glow::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 30% 50%, rgba(59, 130, 246, 0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  /* ===== Sparkline Bars ===== */
+  .bar-up {
+    background: #22C55E;
+  }
+  .bar-down {
+    background: #EF4444;
+  }
+
+  /* ===== Candle ===== */
+  .cb-green {
+    background: #22C55E;
+  }
+  .cb-red {
+    background: #EF4444;
+  }
+  .candle-wick {
+    background: rgba(148, 163, 184, 0.4);
+  }
+
+  /* ===== News Item ===== */
+  .news-item-hover {
+    @apply transition-colors duration-200 cursor-pointer;
+  }
+  .news-item-hover:hover {
+    background: #1A2236;
+  }
+
+  /* ===== Alert Item ===== */
+  .alert-item-hover {
+    @apply transition-colors duration-200 cursor-pointer;
+  }
+  .alert-item-hover:hover {
+    background: #1A2236;
+  }
+
+  /* ===== Skeleton Loading ===== */
+  .skeleton {
+    @apply animate-pulse rounded;
+    background: linear-gradient(90deg, #1E293B 25%, #334155 50%, #1E293B 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ===== Modal Overlay ===== */
+  .modal-overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center;
+    background: rgba(2, 6, 23, 0.8);
+    backdrop-filter: blur(4px);
+  }
+  .modal-content {
+    @apply bg-card border border-border rounded-2xl p-6 w-full max-w-md;
+    animation: modal-in 0.2s ease-out;
+  }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: scale(0.95) translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* ===== Toast ===== */
+  .toast {
+    @apply fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl text-sm font-medium;
+    background: #1E293B;
+    border: 1px solid #334155;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    animation: toast-in 0.3s ease-out;
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer utilities {
+  .font-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
